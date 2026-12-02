@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f9d6b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>インスリン注射部位ローテーションガイド（v2：腹部全域）</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --fg:#1d2733; --sub:#667385; --line:#dfe4ea;
+  --accent:#0f9d6b; --accent-fg:#fff;
+  --skin:#f4dcc8; --flap:#fbeadb; --bg2:#eef1f4; --skin-line:#d0ad8f; --bone:#e6e0d8; --home:rgba(60,110,220,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12161b; --card:#1b2129; --fg:#e8edf2; --sub:#9aa7b6; --line:#2d3641;
+        --skin:#3a2f29; --flap:#4a3c34; --bg2:#151a20; --skin-line:#6a574a; --bone:#2b2a2a; --home:rgba(110,150,255,.16);
+        --accent:#2fc08c; --accent-fg:#06281c;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.5;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:17px;margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.next-label{font-size:12px;color:var(--sub)}
+.next-name{font-size:22px;font-weight:700;margin:2px 0 0}
+.next-sub{font-size:13px;color:var(--sub);margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--sub)}
+button{font:inherit;border:0;border-radius:12px;padding:13px 14px;cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-fg);font-weight:700;width:100%;font-size:16px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1}
+.chips{display:flex;gap:6px;margin-bottom:10px}
+.chip{flex:1;padding:9px 4px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:13.5px;border-radius:10px;text-align:center}
+.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+.chip small{display:block;font-size:10.5px;opacity:.85}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.pt{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.legend b{display:inline-block;width:14px;height:10px;background:var(--home);border:1px solid var(--skin-line);margin-right:4px;vertical-align:-1px}
+#sel{display:none}
+#sel.on{display:block}
+#sel .name{font-weight:700;font-size:16px}
+.warn{color:#d6402f;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+li:first-child{border-top:0}
+li span:last-child{color:var(--sub);white-space:nowrap}
+.small{font-size:11.5px;color:var(--sub)}
+.ah{font-weight:700;font-size:13px;margin:14px 0 4px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.kv span{color:var(--sub)} .kv b{text-align:right;font-weight:600}
+.bar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
+.bar div{background:var(--line);border-radius:6px;height:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar b{text-align:right}
+.notes{list-style:disc;padding-left:18px;margin:4px 0}
+.notes li{display:list-item;border:0;padding:2px 0;font-size:13px;color:var(--fg)}
+details summary{font-weight:700;cursor:pointer}
+.set{margin-top:12px;font-size:14px}
+.set .t{font-weight:600;margin-bottom:4px}
+.set label{display:flex;align-items:center;gap:8px;padding:4px 0}
+.set select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.set input{width:18px;height:18px}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2);opacity:0}}
+.pulse{animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>インスリン注射部位ローテーション（腹部全域）</h1>
+
+  <section class="card">
+    <div class="chips" id="chips"></div>
+    <div class="next-label">次に注射する場所</div>
+    <div class="next-name" id="nextName">—</div>
+    <div class="next-sub" id="nextSub"></div>
+    <button class="primary" id="doneBtn">ここに注射した（記録）</button>
+    <div class="hint" style="margin-top:8px" id="reason"></div>
+    <div class="hint warn" style="margin-top:6px;display:none" id="bkWarn"></div>
+  </section>
+
+  <section class="card">
+    <div class="next-label">お腹のかたち（いちばん近いものを選んでください）</div>
+    <div class="chips" id="types" style="margin-top:6px"></div>
+    <svg id="body" viewBox="0 0 400 372" role="img" aria-label="腹部の注射部位マップ（肋骨下縁から腸骨・恥骨の上まで。側腹部の皮膚を前方に開いた図）"></svg>
+    <div class="legend">
+      <span><i style="background:#0f9d6b"></i>次の提案</span>
+      <span><i style="background:#2f6fdb"></i>前回</span>
+      <span><i style="background:#f0b84a"></i>7日以内</span>
+      <span><i style="background:#c9d1da"></i>未使用/7日超</span>
+      <span><i style="background:#d6402f"></i>しこりあり</span>
+      <span><b></b>自宅向け部位（下腹部・側腹部）</span>
+    </div>
+    <div class="small" style="margin-top:6px" id="cap"></div>
+    <svg id="axial" viewBox="0 0 400 124" style="margin-top:8px" role="img" aria-label="腹部の断面。前面と側腹部の位置関係"></svg>
+  </section>
+
+  <section class="card" id="sel">
+    <div class="name" id="selName"></div>
+    <div class="hint" id="selInfo"></div>
+    <div class="row"><button class="primary" id="selDone">ここに注射した</button></div>
+    <div class="row">
+      <button class="ghost" id="selLump">しこり印を付ける/外す</button>
+      <button class="ghost" id="selClose">閉じる</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="font-weight:700;margin-bottom:4px">最近の記録</div>
+    <ul id="hist"></ul>
+    <div class="row"><button class="ghost" id="undoBtn">直前の記録を取り消す</button></div>
+  </section>
+
+  <section class="card" id="ana">
+    <div style="font-weight:700">記録の分析（あとから検証する用）</div>
+    <div class="hint" style="margin:2px 0 8px">どこに注射していたかを集計します。判定は目安で、診断ではありません。</div>
+    <div class="chips" id="anaChips"></div>
+    <div id="anaBody"></div>
+    <div class="ah">回数の分布（点の中の数字＝その期間の回数）</div>
+    <svg id="heat" viewBox="0 0 400 372" role="img" aria-label="期間内の注射回数のヒートマップ"></svg>
+    <div class="legend">
+      <span><i style="background:#c9d1da"></i>0回</span><span><i style="background:#f6df8a"></i>1回</span>
+      <span><i style="background:#f0a64a"></i>2回</span><span><i style="background:#d6402f"></i>3回以上</span>
+    </div>
+    <details style="margin-top:12px">
+      <summary>記録をCSVで出す（全期間）</summary>
+      <textarea id="csvText" readonly rows="7" style="width:100%;margin-top:8px;font-size:12px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
+      <div class="row"><button class="ghost" id="csvCopy">CSVをコピー</button></div>
+      <div class="small" id="csvMsg"></div>
+    </details>
+  </section>
+
+  <section class="card" id="bk">
+    <div style="font-weight:700">バックアップと復元</div>
+    <div class="hint" style="margin:2px 0 8px">記録・しこり印・設定をまとめて保存します。機種変更や、ブラウザのデータ消去の前に使ってください。</div>
+    <div class="kv"><span>最後のバックアップ</span><b id="bkLast">なし</b></div>
+    <div class="row">
+      <button class="ghost" id="bkFile">ファイルに保存</button>
+      <button class="ghost" id="bkCopy">コピー</button>
+    </div>
+    <div class="small" id="bkMsg" style="margin-top:6px"></div>
+    <details style="margin-top:8px"><summary>保存される内容を表示</summary>
+      <textarea id="bkText" readonly rows="6" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
+    </details>
+    <div class="ah">復元する</div>
+    <input type="file" id="bkPick" accept=".json,application/json,text/plain" style="font-size:13px;max-width:100%">
+    <textarea id="bkIn" rows="3" placeholder="ここにバックアップの内容を貼り付けてもかまいません" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
+    <div class="set" style="margin-top:6px">
+      <label><input type="radio" name="bkmode" value="merge" checked> 今の記録に統合する（重複は除く）</label>
+      <label><input type="radio" name="bkmode" value="replace"> 今の内容をすべて置き換える</label>
+    </div>
+    <div class="row"><button class="primary" id="bkRestore" style="font-size:15px">取り込む</button></div>
+    <div class="small" id="bkMsg2" style="margin-top:6px"></div>
+  </section>
+
+  <details class="card">
+    <summary>設定</summary>
+    <div class="set">
+      <div class="t">図の向き</div>
+      <label><input type="radio" name="ori" value="self"> ご自身で見下ろした向き（画面の左＝あなたの左）</label>
+      <label><input type="radio" name="ori" value="front"> 正面から見た向き（画面の左＝あなたの右・医療者向け）</label>
+    </div>
+    <div class="set">
+      <div class="t">へそ周囲の除外範囲</div>
+      <select id="navelCm">
+        <option value="2">約2 cm</option><option value="3">約3 cm</option>
+        <option value="4">約4 cm</option><option value="5">約5 cm</option>
+      </select>
+    </div>
+    <div class="set">
+      <div class="t">使用する部位</div>
+      <label><input type="checkbox" checked disabled> 上腹部・中腹部（心窩部を含む）</label>
+      <label><input type="checkbox" id="useLower"> 下腹部（腸骨・恥骨より上）</label>
+      <label><input type="checkbox" id="useFlank"> 側腹部（真横付近まで）</label>
+    </div>
+    <div class="set">
+      <div class="t">下腹部・側腹部の推奨ルール</div>
+      <label><input type="radio" name="mode" value="prefer"> 自宅の時間帯は優先して推奨（外出時間帯は前面のみ）</label>
+      <label><input type="radio" name="mode" value="allow"> 自宅の時間帯のみ候補に含める（優先はしない）</label>
+      <label><input type="radio" name="mode" value="off"> 時間帯による区別をしない</label>
+    </div>
+    <div class="set">
+      <div class="t">時間帯ごとの「自宅」設定</div>
+      <div id="homeSet"></div>
+      <div class="small">チェックを入れた時間帯は、自宅にいる想定です。</div>
+    </div>
+  </details>
+
+  <p class="small">本ツールは注射部位の管理を補助するものです。部位・間隔・しこりの扱いは、必ず主治医・医療スタッフの指導と添付文書に従ってください。</p>
+</main>
+
+<script>
+(function(){
+  // ---------- 幾何（展開図） ----------
+  var CX = 200, NAVY = 182, PXCM = 6, STEP = 28, FRONT_HALF = 100, LOWER_START = 236;
+  function costalY(x){ return 62 + 0.42*Math.abs(x-CX); }   // 肋骨下縁
+  function lowerY(x){ return 322 - 0.45*Math.abs(x-CX); }   // 腸骨〜恥骨の上縁
+  var TYPES = [
+    {name:'すらり', sx:0.88, ind:12}, {name:'ふつう', sx:1.0, ind:11},
+    {name:'ふっくら', sx:1.1, ind:6}, {name:'ゆったり', sx:1.2, ind:0}
+  ];
+  var cfg = {sx:1, ind:11, sgn:-1};
+  function applyCfg(){
+    var t = TYPES[(state.settings.bodyType||2)-1] || TYPES[1];
+    cfg.sx = t.sx; cfg.ind = t.ind; cfg.sgn = state.settings.mirror ? -1 : 1;
+  }
+  function X(x){ return CX + cfg.sgn*cfg.sx*(x-CX); }
+  var SLOTS = [
+    {id:'morning', label:'朝食前'}, {id:'noon', label:'昼食前'},
+    {id:'evening', label:'夕食前'}, {id:'bed', label:'眠前'}
+  ];
+  var RECENT_DAYS = 7, KEY = 'insulinRotation.v2';
+
+  // ---------- 保存 ----------
+  var DEFAULTS = {navelCm:3, useLower:true, useFlank:true, mode:'prefer', bodyType:2, mirror:true,
+                  home:{morning:true, noon:false, evening:true, bed:true}};
+  var mem = {history:[], lumps:{}, settings:DEFAULTS};
+  function load(){
+    var o = null;
+    try{ var s = localStorage.getItem(KEY); if(s) o = JSON.parse(s); }catch(e){}
+    if(!o || !o.history) o = mem;
+    var st = o.settings || {};
+    o.settings = {
+      navelCm: st.navelCm || DEFAULTS.navelCm,
+      useLower: st.useLower !== false, useFlank: st.useFlank !== false,
+      mode: st.mode || DEFAULTS.mode,
+      bodyType: st.bodyType || DEFAULTS.bodyType,
+      mirror: st.mirror !== false,
+      home: Object.assign({}, DEFAULTS.home, st.home || {})
+    };
+    o.lumps = o.lumps || {};
+    return o;
+  }
+  var state = load();
+  function save(){ mem = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  // ---------- 部位定義 ----------
+  function zoneOf(x,y){
+    var dx = Math.abs(x-CX);
+    if(dx > FRONT_HALF) return {name:'側腹部', home:true, key:'flank'};
+    if(y >= LOWER_START) return {name:'下腹部', home:true, key:'lower'};
+    if(y <= 110 && dx <= 30) return {name:'心窩部（みぞおち下）', home:false, key:'front'};
+    if(y < 150) return {name:'上腹部', home:false, key:'front'};
+    return {name:'中腹部', home:false, key:'front'};
+  }
+  var points = [];
+  for(var k=-5;k<=5;k++){
+    for(var j=0;j<10;j++){
+      var x = CX + k*STEP, y = 76 + j*STEP;
+      if(y < costalY(x)+14 || y > lowerY(x)-12) continue;
+      var z = zoneOf(x,y);
+      points.push({id:'p'+k+'_'+j, x:x, y:y, zone:z.name, home:z.home, zkey:z.key});
+    }
+  }
+  var byId = {}; points.forEach(function(p){ byId[p.id]=p; });
+  function pname(p){
+    var adx = Math.abs(p.x-CX);
+    var side = adx<1 ? '' : (p.x<CX ? '右' : '左');
+    return side + p.zone;
+  }
+  function psub(p){
+    var adx = Math.abs(p.x-CX), cm = Math.round(adx*cfg.sx/PXCM), dy = Math.round((p.y-NAVY)/PXCM);
+    var h = adx<1 ? 'へその真上/真下' : 'へそから'+(p.x<CX?'右':'左')+'へ約'+cm+' cm';
+    var v = dy===0 ? '' : '・'+(dy>0?'下':'上')+'へ約'+Math.abs(dy)+' cm';
+    return h+v+(adx>FRONT_HALF?'（脇腹〜背側方向）':'');
+  }
+
+  // ---------- 時間帯 ----------
+  function autoSlot(){
+    var h = new Date().getHours();
+    if(h>=4 && h<10) return 'morning';
+    if(h>=10 && h<15) return 'noon';
+    if(h>=15 && h<21) return 'evening';
+    return 'bed';
+  }
+  var slot = autoSlot();
+  function slotLabel(id){ for(var i=0;i<SLOTS.length;i++) if(SLOTS[i].id===id) return SLOTS[i].label; return ''; }
+  function isHome(id){ return !!state.settings.home[id]; }
+
+  // ---------- ロジック ----------
+  function navelR(){ return state.settings.navelCm * PXCM; }
+  function inNavel(p){ return Math.hypot((p.x-CX)*cfg.sx, p.y-NAVY) < navelR(); }
+  function zoneEnabled(p){
+    if(p.zkey==='lower') return state.settings.useLower;
+    if(p.zkey==='flank') return state.settings.useFlank;
+    return true;
+  }
+  function eligible(p, sl){
+    if(state.lumps[p.id] || inNavel(p) || !zoneEnabled(p)) return false;
+    if(state.settings.mode!=='off' && p.home && !isHome(sl)) return false;
+    return true;
+  }
+  function lastUsedMap(){
+    var m = {};
+    state.history.forEach(function(h){ if(!m[h.id] || h.t > m[h.id]) m[h.id] = h.t; });
+    return m;
+  }
+  function lastPoint(){
+    if(!state.history.length) return null;
+    return byId[state.history[state.history.length-1].id] || null;
+  }
+  function suggest(sl){
+    var used = lastUsedMap();
+    var cand = points.filter(function(p){ return eligible(p, sl); });
+    var prefHome = false;
+    if(state.settings.mode==='prefer' && isHome(sl)){
+      var hc = cand.filter(function(p){ return p.home; });
+      if(hc.length){ cand = hc; prefHome = true; }
+    }
+    if(!cand.length) return {p:null, prefHome:false};
+    var recent = state.history.slice(-8).map(function(h){ return byId[h.id]; }).filter(Boolean);
+    function maximin(p){
+      var m = Infinity;
+      recent.forEach(function(r){ m = Math.min(m, Math.hypot(p.x-r.x, p.y-r.y)); });
+      return m;
+    }
+    var cache = {}; cand.forEach(function(p){ cache[p.id] = maximin(p); });
+    var unused = cand.filter(function(p){ return !used[p.id]; });
+    var pick;
+    if(unused.length){
+      unused.sort(function(a,b){
+        return (cache[b.id]-cache[a.id]) || (Math.abs(a.x-CX)-Math.abs(b.x-CX)) || (a.y-b.y);
+      });
+      pick = unused[0];
+    } else {
+      cand.sort(function(a,b){ return (used[a.id]-used[b.id]) || (cache[b.id]-cache[a.id]); });
+      pick = cand[0];
+    }
+    return {p:pick, prefHome:prefHome};
+  }
+  function fmt(t){
+    var d = new Date(t);
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  }
+  function daysAgo(t){ return (Date.now()-t)/86400000; }
+
+  // ---------- 描画 ----------
+  var svg = document.getElementById('body');
+  var NS = 'http://www.w3.org/2000/svg';
+  var selectedId = null;
+  function el(name, attrs){
+    var e = document.createElementNS(NS, name);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function poly(pts, attrs){
+    attrs.points = pts.map(function(q){ return q[0].toFixed(1)+','+q[1].toFixed(1); }).join(' ');
+    return el('polygon', attrs);
+  }
+  function txt(x,y,s,size,anchor){
+    var t = el('text',{x:x,y:y,'text-anchor':anchor||'middle','font-size':size||10,fill:'var(--sub)'});
+    t.textContent = s; return t;
+  }
+
+  function hw(y){ return 105 - cfg.ind*Math.exp(-Math.pow((y-190)/52,2)) + (y>290 ? -(y-290)*0.16 : 0); }
+  function pathFrom(pts, close){
+    return pts.map(function(q,i){ return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' ') + (close?' Z':'');
+  }
+  function flapPath(side){           // side=-1: 体の右側 / +1: 体の左側（モデル座標）
+    var s = side, f = function(dx,y){ return [CX+s*dx, y]; };
+    var yT = costalY(CX+100), yB = lowerY(CX+100);
+    var oT = costalY(CX+156), oB = lowerY(CX+156);
+    var d = 'M'+f(hw(yT),yT).join(' ')+' L'+f(156,oT).join(' ')+
+      ' C'+f(166,oT+22).join(' ')+' '+f(166,oB-22).join(' ')+' '+f(156,oB).join(' ')+
+      ' L'+f(hw(yB),yB).join(' ');
+    for(var y=yB; y>=yT; y-=8) d += ' L'+f(hw(y),y).join(' ');
+    return d+' Z';
+  }
+  function drawBackground(svg, pfx){
+    // 背景（変形しない）
+    svg.appendChild(el('rect',{x:0,y:0,width:400,height:372,fill:'var(--bg2)'}));
+    // 図形は左右反転・横幅変更のグループにまとめる
+    var root = el('g',{transform:'translate('+CX+' 0) scale('+(cfg.sgn*cfg.sx)+' 1) translate('+(-CX)+' 0)'});
+    svg.appendChild(root);
+    var defs = el('defs',{});
+    ['L','R'].forEach(function(k){
+      var g = el('linearGradient',{id:pfx+'flap'+k,x1:k==='L'?'1':'0',y1:'0',x2:k==='L'?'0':'1',y2:'0'});
+      g.appendChild(el('stop',{offset:'0',style:'stop-color:var(--skin)'}));
+      g.appendChild(el('stop',{offset:'1',style:'stop-color:var(--flap)'}));
+      defs.appendChild(g);
+    });
+    var cp = el('clipPath',{id:pfx+'torsoClip'});
+    var tl = [], tr = [], y;
+    for(y=0;y<=372;y+=8){ tl.push([CX-hw(y),y]); tr.push([CX+hw(y),y]); }
+    var torsoPts = tl.concat(tr.reverse());
+    cp.appendChild(el('path',{d:pathFrom(torsoPts,true)}));
+    defs.appendChild(cp);
+    root.appendChild(defs);
+
+    [-1,1].forEach(function(s){
+      root.appendChild(el('path',{d:flapPath(s),transform:'translate(0,5)',fill:'rgba(0,0,0,.16)'}));
+    });
+    [[-1,'L'],[1,'R']].forEach(function(a){
+      root.appendChild(el('path',{d:flapPath(a[0]),fill:'url(#'+pfx+'flap'+a[1]+')',stroke:'var(--skin-line)','stroke-width':1.5}));
+      var s = a[0], yT = costalY(CX+100), yB = lowerY(CX+100), d = '';
+      for(var yy=yT; yy<=yB; yy+=8) d += (yy===yT?'M':'L')+(CX+s*(hw(yy)+1.5)).toFixed(1)+' '+yy.toFixed(1)+' ';
+      root.appendChild(el('path',{d:d,fill:'none',stroke:'var(--skin-line)','stroke-width':2,'stroke-dasharray':'5 4'}));
+    });
+    [-1,1].forEach(function(s){
+      root.appendChild(el('path',{d:flapPath(s),fill:'var(--home)',stroke:'none'}));
+    });
+
+    root.appendChild(el('path',{d:pathFrom(torsoPts,true),fill:'var(--skin)',stroke:'var(--skin-line)','stroke-width':2}));
+    var tg = el('g',{'clip-path':'url(#'+pfx+'torsoClip)'});
+    [14,28,42].forEach(function(o){
+      tg.appendChild(el('path',{d:'M'+(CX-130)+' '+(costalY(CX+130)-o)+' Q'+(CX-50)+' '+(70-o)+' '+CX+' '+(62-o)+' Q'+(CX+50)+' '+(70-o)+' '+(CX+130)+' '+(costalY(CX+130)-o),
+        fill:'none',stroke:'var(--skin-line)','stroke-width':1,opacity:.45}));
+    });
+    tg.appendChild(el('path',{d:'M'+(CX-130)+' '+costalY(CX+130)+' Q'+(CX-50)+' 70 '+CX+' 62 Q'+(CX+50)+' 70 '+(CX+130)+' '+costalY(CX+130),
+      fill:'none',stroke:'var(--skin-line)','stroke-width':2.5}));
+    tg.appendChild(el('line',{x1:CX,y1:66,x2:CX,y2:LOWER_START+30,stroke:'var(--skin-line)','stroke-width':1,'stroke-dasharray':'2 4',opacity:.6}));
+    var gp = [[CX-140,372],[CX+140,372]];
+    for(var d2=140; d2>=-140; d2-=10) gp.push([CX+d2, lowerY(CX+d2)]);
+    tg.appendChild(poly(gp,{fill:'rgba(0,0,0,.08)',stroke:'none'}));
+    var low = [[CX-130,LOWER_START],[CX+130,LOWER_START]];
+    for(var d3=130; d3>=-130; d3-=10) low.push([CX+d3, lowerY(CX+d3)]);
+    tg.appendChild(poly(low,{fill:'var(--home)',stroke:'none'}));
+    root.appendChild(tg);
+    root.appendChild(el('line',{x1:CX-FRONT_HALF+2,y1:LOWER_START,x2:CX+FRONT_HALF-2,y2:LOWER_START,stroke:'var(--skin-line)','stroke-dasharray':'4 4'}));
+    [-1,1].forEach(function(s){
+      root.appendChild(el('path',{d:'M'+(CX+s*(hw(277)-2))+' 277 Q'+(CX+s*50)+' 300 '+CX+' 324',fill:'none',stroke:'var(--skin-line)','stroke-width':2.2}));
+    });
+    // ラベル（変形しない）
+    var lw = 134*cfg.sx;
+    var leftName = cfg.sgn<0 ? '左側腹部' : '右側腹部', rightName = cfg.sgn<0 ? '右側腹部' : '左側腹部';
+    svg.appendChild(txt(CX-lw,92,leftName,11));  svg.appendChild(txt(CX-lw,106,'（開いた皮膚）',9));
+    svg.appendChild(txt(CX+lw,92,rightName,11)); svg.appendChild(txt(CX+lw,106,'（開いた皮膚）',9));
+    svg.appendChild(txt(CX-lw,274,'真横付近まで',9));
+    svg.appendChild(txt(CX+lw,274,'真横付近まで',9));
+    svg.appendChild(txt(CX,358,'腸骨・恥骨より上を使用',10));
+    svg.appendChild(txt(CX,28,'肋骨下縁より下を使用',10));
+    // へそ
+    svg.appendChild(el('circle',{cx:CX,cy:NAVY,r:navelR(),fill:'none',stroke:'var(--skin-line)','stroke-dasharray':'3 3'}));
+    svg.appendChild(el('ellipse',{cx:CX,cy:NAVY,rx:3.5,ry:6,fill:'var(--skin-line)'}));
+  }
+
+  function drawInset(){
+    var s = document.getElementById('axial'); if(!s) return;
+    var cx=85, cy=60, rx=62, ry=40;
+    function P(deg){ var t=deg*Math.PI/180; return [cx+rx*Math.sin(t), cy-ry*Math.cos(t)]; }
+    function arc(a,b,color){
+      var pts=[]; for(var d=a; d<=b; d+=4) pts.push(P(d)); pts.push(P(b));
+      s.appendChild(el('path',{d:pathFrom(pts,false),fill:'none',stroke:color,'stroke-width':9}));
+    }
+    s.innerHTML='';
+    s.appendChild(el('ellipse',{cx:cx,cy:cy,rx:rx-5,ry:ry-5,fill:'var(--skin)',stroke:'none'}));
+    arc(-90,-40,'#4a7de0'); arc(40,90,'#4a7de0');
+    arc(-40,40,'#c9a27f');
+    arc(-180,-90,'#b4bcc6'); arc(90,180,'#b4bcc6');
+    s.appendChild(txt(cx,12,'腹側',10));
+    s.appendChild(txt(cx,118,'背側',10));
+    s.appendChild(txt(8,64,cfg.sgn<0?'左':'右',10,'start'));
+    s.appendChild(txt(162,64,cfg.sgn<0?'右':'左',10,'end'));
+    var lines = [['#c9a27f','前面（上腹部・中腹部・下腹部）'],['#4a7de0','側腹部：真横まで（前方へ開いて図示）'],['#b4bcc6','真横より背側：対象外']];
+    lines.forEach(function(l,i){
+      s.appendChild(el('rect',{x:185,y:34+i*22,width:12,height:12,fill:l[0]}));
+      s.appendChild(txt(203,44+i*22,l[1],11,'start'));
+    });
+    s.appendChild(txt(185,22,'断面（前面が上）',10,'start'));
+  }
+
+
+  // ---------- 記録の分析 ----------
+  var anaDays = 14;
+  var ZORDER = ['心窩部','上腹部','中腹部','下腹部','側腹部'];
+  function groupOf(p){ return pname(p).replace('（みぞおち下）',''); }
+  function fmtFull(t){
+    var d = new Date(t), z = function(n){ return ('0'+n).slice(-2); };
+    return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  }
+  function csvEsc(v){ v = (v==null?'':String(v)); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+  function buildCsv(){
+    var rows = [['日時','時間帯','自宅/外出(設定)','部位','位置の目安','点ID','提案点ID','提案どおり','現在しこり印あり']];
+    state.history.forEach(function(h){
+      var p = byId[h.id], q = h.sg ? byId[h.sg] : null;
+      rows.push([fmtFull(h.t), h.slot?slotLabel(h.slot):'', h.slot?(isHome(h.slot)?'自宅':'外出'):'',
+        p?pname(p):'(旧データ)', p?psub(p):'', h.id, h.sg||'', h.sg ? (h.sg===h.id?'○':'×') : '', state.lumps[h.id] ? '○' : '']);
+    });
+    return rows.map(function(r){ return r.map(csvEsc).join(','); }).join('\n');
+  }
+  function heatColor(n){
+    if(n<=0) return '#c9d1da';
+    if(n===1) return '#f6df8a';
+    if(n===2) return '#f0a64a';
+    return '#d6402f';
+  }
+  function renderAnalysis(){
+    var now = Date.now();
+    var hist = state.history.filter(function(h){ return anaDays===0 || now-h.t <= anaDays*86400000; });
+    // 期間チップ
+    var ch = document.getElementById('anaChips'); ch.innerHTML='';
+    [[7,'7日'],[14,'14日'],[30,'30日'],[0,'全期間']].forEach(function(o){
+      var b = document.createElement('button');
+      b.className = 'chip'+(anaDays===o[0]?' on':''); b.textContent = o[1];
+      b.addEventListener('click', function(){ anaDays = o[0]; renderAnalysis(); });
+      ch.appendChild(b);
+    });
+    var cnt = {}; hist.forEach(function(h){ if(byId[h.id]) cnt[h.id] = (cnt[h.id]||0)+1; });
+    var usable = points.filter(function(p){ return !inNavel(p) && zoneEnabled(p); });
+    var box = document.getElementById('anaBody'); box.innerHTML='';
+    function row(k,v){
+      var d = document.createElement('div'); d.className='kv';
+      var a = document.createElement('span'); a.textContent=k;
+      var b = document.createElement('b'); b.textContent=v;
+      d.appendChild(a); d.appendChild(b); box.appendChild(d);
+    }
+    function head(t){ var h = document.createElement('div'); h.className='ah'; h.textContent=t; box.appendChild(h); }
+
+    // ヒートマップ
+    var hs = document.getElementById('heat'); hs.innerHTML='';
+    drawBackground(hs,'h');
+    points.forEach(function(p){
+      if(inNavel(p) || !zoneEnabled(p)) return;
+      var n = cnt[p.id]||0, x = X(p.x), lump = !!state.lumps[p.id];
+      hs.appendChild(el('circle',{cx:x,cy:p.y,r:8,fill:lump?'#7a1f16':heatColor(n),stroke:lump?'#d6402f':'rgba(0,0,0,.25)','stroke-width':lump?2:1}));
+      if(lump){
+        var lx = el('text',{x:x,y:p.y+4,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#fff'});
+        lx.textContent = '×'; hs.appendChild(lx);
+      } else if(n>0){
+        var t = el('text',{x:x,y:p.y+3.5,'text-anchor':'middle','font-size':10,'font-weight':700,fill:n>=3?'#fff':'#222'});
+        t.textContent = n; hs.appendChild(t);
+      }
+    });
+
+    if(!hist.length){
+      var e = document.createElement('div'); e.className='hint'; e.textContent='この期間の記録がありません。';
+      box.appendChild(e);
+    } else {
+      var known = hist.filter(function(h){ return byId[h.id]; });
+      var usedN = Object.keys(cnt).filter(function(id){ return usable.indexOf(byId[id])>=0; }).length;
+      var repeatPts = Object.keys(cnt).filter(function(id){ return cnt[id]>=2; });
+      var maxId = null; Object.keys(cnt).forEach(function(id){ if(!maxId || cnt[id]>cnt[maxId]) maxId=id; });
+      // 連続注射が近い回数（全履歴の隣り合う2回、後者が期間内）
+      var near = 0, pairs = 0;
+      for(var i=1;i<state.history.length;i++){
+        var cur = state.history[i], prev = state.history[i-1];
+        if(!(anaDays===0 || now-cur.t <= anaDays*86400000)) continue;
+        var a = byId[cur.id], b = byId[prev.id]; if(!a||!b) continue;
+        pairs++;
+        if(Math.hypot(a.x-b.x, a.y-b.y) < STEP*1.5) near++;
+      }
+      var withSg = hist.filter(function(h){ return h.sg; });
+      var followed = withSg.filter(function(h){ return h.sg===h.id; }).length;
+
+      head('概要');
+      row('注射回数', hist.length+' 回'+(known.length<hist.length?'（うち旧データ '+(hist.length-known.length)+' 回）':''));
+      row('使った点 / 使える点', usedN+' / '+usable.length+'（'+Math.round(100*usedN/usable.length)+'%）');
+      row('同じ点を2回以上使った点', repeatPts.length+' 点'+(maxId?'（最多 '+cnt[maxId]+' 回：'+pname(byId[maxId])+'）':''));
+      row('前回の隣（約1.5点分以内）への連続注射', pairs ? near+' / '+pairs+' 回' : '—');
+      row('提案どおりに注射', withSg.length ? followed+' / '+withSg.length+' 回（'+Math.round(100*followed/withSg.length)+'%）' : '—（提案を記録した回がありません）');
+
+      // 部位別
+      head('部位別の回数');
+      var groups = {}, order = [];
+      usable.forEach(function(p){
+        var g = groupOf(p);
+        if(!groups.hasOwnProperty(g)){ groups[g] = {n:0, z:ZORDER.indexOf(p.zone.split('（')[0]), side:p.x<CX?0:(p.x>CX?2:1)}; order.push(g); }
+      });
+      known.forEach(function(h){ var g = groupOf(byId[h.id]); if(groups[g]) groups[g].n++; });
+      order.sort(function(a,b){ return (groups[a].z-groups[b].z) || (groups[a].side-groups[b].side); });
+      var maxG = Math.max.apply(null, order.map(function(g){ return groups[g].n; }).concat([1]));
+      order.forEach(function(g){
+        var d = document.createElement('div'); d.className='bar';
+        d.innerHTML = '<span></span><div><i></i></div><b></b>';
+        d.children[0].textContent = g; d.children[2].textContent = groups[g].n;
+        d.querySelector('i').style.width = Math.round(100*groups[g].n/maxG)+'%';
+        box.appendChild(d);
+      });
+
+      // 時間帯別
+      head('時間帯別（下腹部・側腹部の回数）');
+      SLOTS.forEach(function(sl){
+        var hh = known.filter(function(h){ return h.slot===sl.id; });
+        var hm = hh.filter(function(h){ return byId[h.id].home; }).length;
+        row(sl.label+'（'+(isHome(sl.id)?'自宅':'外出')+'設定）', hh.length+' 回（下腹部・側腹部 '+hm+' 回）');
+      });
+
+      // 気づき
+      head('気づき（目安）');
+      var notes = [];
+      var outHome = known.filter(function(h){ return h.slot && !isHome(h.slot) && byId[h.id].home; }).length;
+      if(outHome) notes.push('外出設定の時間帯に、下腹部・側腹部へ '+outHome+' 回注射しています。');
+      if(hist.length>=8){
+        var tot = known.length || 1;
+        order.forEach(function(g){ if(groups[g].n/tot > 0.3) notes.push(g+' に集中しています（'+Math.round(100*groups[g].n/tot)+'%）。'); });
+        var unusedG = order.filter(function(g){ return groups[g].n===0; });
+        if(unusedG.length) notes.push('この期間に使われていない部位：'+unusedG.join('、')+'。');
+      } else notes.push('記録が少ないため（8回未満）、偏りの判定は行っていません。');
+      if(pairs && near/pairs > 0.3) notes.push('前回のすぐ隣への注射が '+Math.round(100*near/pairs)+'% あります。');
+      if(withSg.length>=5 && followed/withSg.length < 0.5) notes.push('提案と違う点を選ぶことが多い状況です（'+Math.round(100*(1-followed/withSg.length))+'%）。理由（届きにくい、痛い等）の確認が役立つかもしれません。');
+      if(notes.length===1 && hist.length>=8) notes.push('目立った偏りは見つかりませんでした。');
+      var ul = document.createElement('ul'); ul.className='notes';
+      notes.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      box.appendChild(ul);
+    }
+    // しこり印の一覧
+    head('しこり印を付けた部位（自己申告）');
+    var lk = Object.keys(state.lumps).filter(function(id){ return byId[id]; });
+    if(!lk.length){
+      var e2 = document.createElement('div'); e2.className='hint'; e2.textContent='しこり印を付けた部位はありません。'; box.appendChild(e2);
+    } else {
+      lk.sort(function(a,b){ return (typeof state.lumps[a]==='number'?state.lumps[a]:0) - (typeof state.lumps[b]==='number'?state.lumps[b]:0); });
+      lk.forEach(function(id){
+        var v = state.lumps[id], after = (typeof v==='number') ? state.history.filter(function(h){ return h.id===id && h.t>v; }).length : null;
+        row(pname(byId[id])+'（'+psub(byId[id]).split('・')[0]+'）',
+          (typeof v==='number' ? fmtFull(v).slice(0,10)+' 印' : '日付不明')+(after!==null ? '／印の後の注射 '+after+' 回' : ''));
+      });
+      var lnote = document.createElement('div'); lnote.className='hint'; lnote.textContent='印を付けた点は、次の提案から外れます。印の後に注射した回数が0でない場合は、本人が手動で選んだ記録です。';
+      box.appendChild(lnote);
+    }
+    document.getElementById('csvText').value = buildCsv();
+  }
+
+  function renderChips(){
+    var c = document.getElementById('chips'); c.innerHTML = '';
+    SLOTS.forEach(function(s){
+      var b = document.createElement('button');
+      b.className = 'chip'+(s.id===slot?' on':'');
+      b.innerHTML = s.label+'<small>'+(isHome(s.id)?'自宅':'外出')+'</small>';
+      b.addEventListener('click', function(){ slot = s.id; render(); });
+      c.appendChild(b);
+    });
+  }
+
+  function renderTypes(){
+    var c = document.getElementById('types'); c.innerHTML = '';
+    TYPES.forEach(function(t,i){
+      var b = document.createElement('button');
+      b.className = 'chip'+(state.settings.bodyType===i+1?' on':'');
+      b.innerHTML = '<small>'+(i+1)+'</small>'+t.name;
+      b.addEventListener('click', function(){ state.settings.bodyType = i+1; save(); render(); });
+      c.appendChild(b);
+    });
+  }
+
+  function render(){
+    var used = lastUsedMap(), last = lastPoint();
+    applyCfg();
+    var sg = suggest(slot), sug = sg.p;
+    svg.innerHTML = '';
+    drawBackground(svg,'m');
+
+    points.forEach(function(p){
+      if(inNavel(p) || !zoneEnabled(p)) return;
+      var g = el('g',{'class':'pt'});
+      var color = '#c9d1da';
+      var dim = (state.settings.mode!=='off' && p.home && !isHome(slot));
+      if(used[p.id] && daysAgo(used[p.id]) <= RECENT_DAYS) color = '#f0b84a';
+      if(last && last.id===p.id) color = '#2f6fdb';
+      if(state.lumps[p.id]) color = '#d6402f';
+      if(sug && sug.id===p.id){
+        g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:8,fill:'none',stroke:'#0f9d6b','stroke-width':3,'class':'pulse'}));
+        color = '#0f9d6b';
+      }
+      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:(sug&&sug.id===p.id)?10:8,fill:color,
+        'fill-opacity': dim ? 0.4 : 1,
+        stroke: selectedId===p.id ? 'var(--fg)' : 'rgba(0,0,0,.25)', 'stroke-width': selectedId===p.id?3:1}));
+      if(state.lumps[p.id]){
+        var x = el('text',{x:X(p.x),y:p.y+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-weight':700});
+        x.textContent='×'; g.appendChild(x);
+      }
+      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:Math.min(14,STEP*cfg.sx/2),fill:'transparent'}));
+      g.addEventListener('click', function(){ selectedId = p.id; render(); });
+      svg.appendChild(g);
+    });
+
+    renderChips(); renderTypes(); drawInset(); renderAnalysis(); renderBackup();
+    document.getElementById('cap').textContent = state.settings.mirror
+      ? 'ご自身でお腹を見下ろした向きの図です（画面の左＝あなたの左）。左右の側腹部は、真横あたりまでを、皮膚をはがして前方（外側）へ開いたように描いています。'
+      : '正面から見た図です（画面の左＝あなたの右）。左右の側腹部は、真横あたりまでを、皮膚をはがして前方（外側）へ開いたように描いています。';
+    document.getElementById('nextName').textContent = sug ? pname(sug) : '候補なし';
+    document.getElementById('nextSub').textContent = sug ? psub(sug) : '設定・しこり印・時間帯を確認してください';
+    var r = '';
+    if(sug){
+      if(state.settings.mode==='off') r = '時間帯による部位の制限なし。';
+      else if(!isHome(slot)) r = '外出の時間帯のため、前面（上腹部・中腹部）から提案しています。';
+      else if(sg.prefHome) r = '自宅の時間帯のため、下腹部・側腹部を優先して提案しています。';
+      else r = '自宅の時間帯です（下腹部・側腹部も候補）。';
+      r += ' 別の点をタップすると変更できます。';
+    }
+    document.getElementById('reason').textContent = r;
+
+    var sel = document.getElementById('sel');
+    if(selectedId){
+      var p = byId[selectedId];
+      sel.classList.add('on');
+      document.getElementById('selName').textContent = pname(p)+'　'+psub(p);
+      var info = used[p.id] ? '前回使用: '+fmt(used[p.id]) : '未使用';
+      if(state.lumps[p.id]) info += '　／　しこり印あり';
+      var si = document.getElementById('selInfo');
+      si.textContent = info;
+      if(state.settings.mode!=='off' && p.home && !isHome(slot)){
+        var w = document.createElement('div'); w.className='warn';
+        w.textContent = '※'+slotLabel(slot)+'は外出設定のため、この部位（'+p.zone+'）は非推奨です。';
+        si.appendChild(w);
+      }
+    } else sel.classList.remove('on');
+
+    var ul = document.getElementById('hist'); ul.innerHTML = '';
+    var rec = state.history.slice(-8).reverse();
+    if(!rec.length){ var li0 = document.createElement('li'); li0.innerHTML='<span>まだ記録がありません</span><span></span>'; ul.appendChild(li0); }
+    rec.forEach(function(h){
+      var li = document.createElement('li');
+      var a = document.createElement('span');
+      a.textContent = (byId[h.id] ? pname(byId[h.id]) : '（旧データ）') + (h.slot ? '・'+slotLabel(h.slot) : '');
+      var b = document.createElement('span'); b.textContent = fmt(h.t);
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  function record(id){
+    var sgp = suggest(slot).p;
+    state.history.push({id:id, t:Date.now(), slot:slot, sg:(sgp?sgp.id:null)});
+    selectedId = null; save(); render();
+  }
+
+  // ---------- 設定UI ----------
+  function initSettings(){
+    var s = state.settings;
+    var nc = document.getElementById('navelCm'); nc.value = String(s.navelCm);
+    nc.addEventListener('change', function(){ s.navelCm = +nc.value; save(); render(); });
+    var ul = document.getElementById('useLower'); ul.checked = s.useLower;
+    ul.addEventListener('change', function(){ s.useLower = ul.checked; save(); render(); });
+    var uf = document.getElementById('useFlank'); uf.checked = s.useFlank;
+    uf.addEventListener('change', function(){ s.useFlank = uf.checked; save(); render(); });
+    Array.prototype.forEach.call(document.getElementsByName('mode'), function(r){
+      r.checked = (r.value===s.mode);
+      r.addEventListener('change', function(){ if(r.checked){ s.mode = r.value; save(); render(); } });
+    });
+    Array.prototype.forEach.call(document.getElementsByName('ori'), function(r){
+      r.checked = ((r.value==='self') === s.mirror);
+      r.addEventListener('change', function(){ if(r.checked){ s.mirror = (r.value==='self'); save(); render(); } });
+    });
+    var hs = document.getElementById('homeSet');
+    SLOTS.forEach(function(sl){
+      var lab = document.createElement('label');
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!s.home[sl.id];
+      cb.addEventListener('change', function(){ s.home[sl.id] = cb.checked; save(); render(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' '+sl.label+'：自宅にいる'));
+      hs.appendChild(lab);
+    });
+  }
+
+  document.getElementById('doneBtn').addEventListener('click', function(){
+    var s = suggest(slot).p; if(s) record(s.id);
+  });
+  document.getElementById('selDone').addEventListener('click', function(){ if(selectedId) record(selectedId); });
+  document.getElementById('selLump').addEventListener('click', function(){
+    if(!selectedId) return;
+    if(state.lumps[selectedId]) delete state.lumps[selectedId]; else state.lumps[selectedId] = Date.now();
+    save(); render();
+  });
+  document.getElementById('selClose').addEventListener('click', function(){ selectedId = null; render(); });
+  document.getElementById('csvCopy').addEventListener('click', function(){
+    var ta = document.getElementById('csvText'), msg = document.getElementById('csvMsg');
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ navigator.clipboard.writeText(ta.value).then(function(){ msg.textContent='コピーしました'; }, function(){ msg.textContent='自動コピーできませんでした。選択された文字を長押ししてコピーしてください。'; }); ok = true; }catch(e){}
+    if(!ok) msg.textContent='自動コピーできませんでした。選択された文字を長押ししてコピーしてください。';
+  });
+  document.getElementById('undoBtn').addEventListener('click', function(){
+    if(state.history.length){ state.history.pop(); save(); render(); }
+  });
+
+
+  // ---------- バックアップと復元 ----------
+  function normSettings(st){
+    st = st || {};
+    return {navelCm: st.navelCm||DEFAULTS.navelCm, useLower: st.useLower!==false, useFlank: st.useFlank!==false,
+      mode: st.mode||DEFAULTS.mode, bodyType: st.bodyType||DEFAULTS.bodyType, mirror: st.mirror!==false,
+      home: Object.assign({}, DEFAULTS.home, st.home||{})};
+  }
+  function backupObj(){
+    return {app:'injection-site-guide', schema:1, exportedAt:Date.now(),
+      history:state.history, lumps:state.lumps, settings:state.settings};
+  }
+  function backupText(){ return JSON.stringify(backupObj(), null, 1); }
+  function markBackup(){ state.lastBackup = Date.now(); save(); renderBackup(); }
+  function renderBackup(){
+    document.getElementById('bkLast').textContent = state.lastBackup ? fmtFull(state.lastBackup) : 'なし';
+    document.getElementById('bkText').value = backupText();
+    var w = document.getElementById('bkWarn');
+    var old = !state.lastBackup || (Date.now()-state.lastBackup) > 14*86400000;
+    if(state.history.length>0 && old){
+      w.style.display='block';
+      w.textContent = state.lastBackup ? 'バックアップが14日以上前です（下の「バックアップと復元」）。' : '記録のバックアップがまだです（下の「バックアップと復元」）。';
+    } else w.style.display='none';
+  }
+  function parseBackup(text){
+    var o; try{ o = JSON.parse(text); }catch(e){ return {err:'内容を読み取れません。バックアップのファイル全体を指定してください。'}; }
+    if(!o || o.app!=='injection-site-guide' || !Array.isArray(o.history)) return {err:'このアプリのバックアップではありません。'};
+    var hist = o.history.filter(function(h){ return h && typeof h.id==='string' && typeof h.t==='number' && isFinite(h.t); })
+      .map(function(h){ return {id:h.id, t:h.t, slot:(SLOTS.some(function(x){return x.id===h.slot;})?h.slot:undefined), sg:(typeof h.sg==='string'?h.sg:null)}; });
+    var lumps = {};
+    if(o.lumps && typeof o.lumps==='object'){
+      Object.keys(o.lumps).forEach(function(k){ var v=o.lumps[k]; if(v===true || (typeof v==='number' && isFinite(v))) lumps[k]=v; });
+    }
+    return {hist:hist, lumps:lumps, settings:normSettings(o.settings), skipped:o.history.length-hist.length};
+  }
+  var pendingReplace = false;
+  function doRestore(){
+    var msg = document.getElementById('bkMsg2');
+    var r = parseBackup(document.getElementById('bkIn').value.trim());
+    if(r.err){ msg.textContent = r.err; pendingReplace=false; return; }
+    var mode = document.querySelector('input[name=bkmode]:checked').value;
+    if(mode==='replace'){
+      if(!pendingReplace){
+        pendingReplace = true;
+        msg.textContent = '今の記録 '+state.history.length+' 件を、バックアップの '+r.hist.length+' 件に置き換えます。よければ、もう一度「取り込む」を押してください。';
+        return;
+      }
+      pendingReplace = false;
+      state.history = r.hist.sort(function(a,b){ return a.t-b.t; });
+      state.lumps = r.lumps; state.settings = normSettings(r.settings);
+      save(); selectedId = null; render();
+      msg.textContent = '置き換えました（'+r.hist.length+' 件）。'; return;
+    }
+    var seen = {}; state.history.forEach(function(h){ seen[h.id+'|'+h.t] = true; });
+    var added = 0;
+    r.hist.forEach(function(h){ if(!seen[h.id+'|'+h.t]){ state.history.push(h); seen[h.id+'|'+h.t]=true; added++; } });
+    state.history.sort(function(a,b){ return a.t-b.t; });
+    Object.keys(r.lumps).forEach(function(k){
+      var cur = state.lumps[k], v = r.lumps[k];
+      if(!cur) state.lumps[k] = v;
+      else if(typeof cur==='number' && typeof v==='number') state.lumps[k] = Math.min(cur, v);
+    });
+    save(); selectedId = null; render();
+    msg.textContent = '統合しました：追加 '+added+' 件、重複 '+(r.hist.length-added)+' 件'+(r.skipped?'、読み取れなかった '+r.skipped+' 件':'')+'。';
+  }
+  document.getElementById('bkCopy').addEventListener('click', function(){
+    var ta = document.getElementById('bkText'), msg = document.getElementById('bkMsg');
+    ta.value = backupText();
+    var done = function(){ msg.textContent='コピーしました。メモ帳やメールなど、別の場所に貼り付けて残してください。'; markBackup(); };
+    var fail = function(){ msg.textContent='自動コピーできませんでした。「保存される内容を表示」を開き、全選択してコピーしてください。'; };
+    try{ navigator.clipboard.writeText(ta.value).then(done, fail); }catch(e){ fail(); }
+  });
+  document.getElementById('bkFile').addEventListener('click', function(){
+    var msg = document.getElementById('bkMsg');
+    try{
+      var d = new Date(), z = function(n){ return ('0'+n).slice(-2); };
+      var name = 'injection-guide-backup-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'.json';
+      var blob = new Blob([backupText()], {type:'application/json'});
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      msg.textContent = '保存を実行しました（'+name+'）。保存できない環境では「コピー」を使ってください。';
+      markBackup();
+    }catch(e){ msg.textContent = 'この環境ではファイル保存ができません。「コピー」を使ってください。'; }
+  });
+  document.getElementById('bkPick').addEventListener('change', function(ev){
+    var f = ev.target.files && ev.target.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){ document.getElementById('bkIn').value = String(rd.result||''); document.getElementById('bkMsg2').textContent = '読み込みました。「取り込む」を押してください。'; };
+    rd.readAsText(f);
+  });
+  document.getElementById('bkIn').addEventListener('input', function(){ pendingReplace = false; });
+  Array.prototype.forEach.call(document.getElementsByName('bkmode'), function(r){ r.addEventListener('change', function(){ pendingReplace = false; }); });
+  document.getElementById('bkRestore').addEventListener('click', doRestore);
+
+  initSettings();
+  drawInset();
+  render();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
+</body>
+</html>
