@@ -47,6 +47,8 @@ svg{width:100%;height:auto;display:block;touch-action:manipulation}
 #sel.on{display:block}
 #sel.figsel{position:absolute;left:8px;bottom:8px;display:none;gap:6px}
 #sel.figsel.on{display:flex}
+#selLump{display:inline-flex;align-items:center;gap:5px}
+#selLump .lumpico{flex:none;display:block;width:18px;height:18px;max-width:18px}
 .mini{white-space:nowrap;padding:7px 11px;font-size:12.5px;box-shadow:0 1px 4px rgba(0,0,0,.2);border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .figname{position:absolute;top:8px;left:8px;width:fit-content;max-width:48%;background:var(--ovl);border-radius:10px;padding:5px 9px;pointer-events:none;line-height:1.3}
 .figname b{display:block;font-size:13.5px;white-space:nowrap}
@@ -106,7 +108,7 @@ details summary{font-weight:700;cursor:pointer}
     <div class="figname" id="figName"><b>—</b><span></span><span class="w"></span></div>
     <button class="figbtn" id="figBtn">ここに注射した</button>
     <div class="figsel" id="sel">
-      <button class="mini" id="selLump">しこり印</button><button class="mini" id="selClose">選択解除</button>
+      <button class="mini" id="selLump"><svg class="lumpico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d93f2f" stroke="#fff" stroke-width="1.2"/><path d="M6.3 6.3l7.4 7.4M13.7 6.3l-7.4 7.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span id="selLumpTxt">しこり</span></button><button class="mini" id="selClose">選択解除</button>
     </div>
     <div class="regsw" id="regSw">
       <button class="on" data-r="abdomen">腹部</button>
@@ -708,6 +710,7 @@ details summary{font-weight:700;cursor:pointer}
     if(selectedId){
       var p = byId[selectedId];
       sel.classList.add('on');
+      document.getElementById('selLumpTxt').textContent = state.lumps[p.id] ? 'しこり解除' : 'しこり';
       fn.children[0].textContent = '選択：'+shortName(p);
       fn.children[1].textContent = shortSub(p);
       var st = (used[p.id] ? '前回 '+fmt(used[p.id]) : '未使用') + (state.lumps[p.id] ? '・しこり印あり' : '');
