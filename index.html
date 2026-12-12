@@ -666,11 +666,11 @@ details summary{font-weight:700;cursor:pointer}
       if(last && last.id===p.id) color = '#2f6fdb';
       if(state.lumps[p.id]) color = '#d6402f';
       if(sug && sug.id===p.id) color = '#0f9d6b';
-      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:5.2,fill:color,
+      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:state.lumps[p.id]?8.5:5.2,fill:color,
         'fill-opacity': dim ? 0.4 : 1,
         stroke: selectedId===p.id ? 'var(--fg)' : 'rgba(0,0,0,.28)', 'stroke-width': selectedId===p.id?2.6:0.8}));
       if(state.lumps[p.id]){
-        var x = el('text',{x:X(p.x),y:p.y+3.2,'text-anchor':'middle','font-size':9,fill:'#fff','font-weight':700});
+        var x = el('text',{x:X(p.x),y:p.y+4.4,'text-anchor':'middle','font-size':13,fill:'#fff','font-weight':700});
         x.textContent='×'; g.appendChild(x);
       }
       g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:Math.min(14,STEP*cfg.sx/2),fill:'transparent'}));
