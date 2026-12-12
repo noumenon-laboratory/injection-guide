@@ -11,11 +11,11 @@
 :root{
   --bg:#f6f7f9; --card:#fff; --fg:#1d2733; --sub:#667385; --line:#dfe4ea;
   --accent:#0f9d6b; --accent-fg:#fff;
-  --skin:#f4dcc8; --flap:#fbeadb; --bg2:#eef1f4; --skin-line:#d0ad8f; --bone:#e6e0d8; --home:rgba(60,110,220,.12);
+  --ovl:rgba(255,255,255,.88); --navel:#8a5a40; --skin:#f4dcc8; --flap:#fbeadb; --bg2:#eef1f4; --skin-line:#d0ad8f; --bone:#e6e0d8; --home:rgba(60,110,220,.12);
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#12161b; --card:#1b2129; --fg:#e8edf2; --sub:#9aa7b6; --line:#2d3641;
-        --skin:#3a2f29; --flap:#4a3c34; --bg2:#151a20; --skin-line:#6a574a; --bone:#2b2a2a; --home:rgba(110,150,255,.16);
+        --ovl:rgba(27,33,41,.88); --navel:#d1ab90; --skin:#3a2f29; --flap:#4a3c34; --bg2:#151a20; --skin-line:#6a574a; --bone:#2b2a2a; --home:rgba(110,150,255,.16);
         --accent:#2fc08c; --accent-fg:#06281c;}
 }
 *{box-sizing:border-box}
@@ -45,7 +45,17 @@ svg{width:100%;height:auto;display:block;touch-action:manipulation}
 .legend b{display:inline-block;width:14px;height:10px;background:var(--home);border:1px solid var(--skin-line);margin-right:4px;vertical-align:-1px}
 #sel{display:none}
 #sel.on{display:block}
-#sel .name{font-weight:700;font-size:16px}
+#sel.figsel{position:absolute;left:8px;bottom:8px;display:none;gap:6px}
+#sel.figsel.on{display:flex}
+.mini{white-space:nowrap;padding:7px 11px;font-size:12.5px;box-shadow:0 1px 4px rgba(0,0,0,.2);border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.figname{position:absolute;top:8px;left:8px;width:fit-content;max-width:48%;background:var(--ovl);border-radius:10px;padding:5px 9px;pointer-events:none;line-height:1.3}
+.figname b{display:block;font-size:13.5px;white-space:nowrap}
+.figname span{display:block;font-size:10.5px;color:var(--sub);white-space:nowrap}
+.figname span.w{color:#d6402f;font-weight:700}
+.regsw{position:absolute;right:8px;bottom:8px;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ovl)}
+.regsw button{padding:7px 10px;font-size:12.5px;border-radius:0;background:transparent;color:var(--fg)}
+.regsw button.on{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.regsw button.soon{color:var(--sub)}
 .warn{color:#d6402f;font-weight:600}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
@@ -67,48 +77,49 @@ details summary{font-weight:700;cursor:pointer}
 .set label{display:flex;align-items:center;gap:8px;padding:4px 0}
 .set select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .set input{width:18px;height:18px}
-@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2);opacity:0}}
-.pulse{animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.6);opacity:0}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+.ring,.beat{transform-box:fill-box;transform-origin:center}
+.ring{animation:ring 1.3s ease-out infinite}
+.ring.r2{animation-delay:.65s}
+.beat{animation:beat .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;opacity:.5;transform:scale(2)}.beat{animation:none}}
+.figwrap{position:relative}
+.figbtn{position:absolute;top:8px;right:8px;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:14px;padding:9px 13px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.3);line-height:1.25}
+.figbtn:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <main>
-  <h1>インスリン注射部位ローテーション（腹部全域）</h1>
+  <h1>注射部位ローテーション</h1>
 
   <section class="card">
     <div class="chips" id="chips"></div>
-    <div class="next-label">次に注射する場所</div>
-    <div class="next-name" id="nextName">—</div>
-    <div class="next-sub" id="nextSub"></div>
-    <button class="primary" id="doneBtn">ここに注射した（記録）</button>
-    <div class="hint" style="margin-top:8px" id="reason"></div>
-    <div class="hint warn" style="margin-top:6px;display:none" id="bkWarn"></div>
-  </section>
-
-  <section class="card">
-    <div class="next-label">お腹のかたち（いちばん近いものを選んでください）</div>
-    <div class="chips" id="types" style="margin-top:6px"></div>
+    <div class="figwrap">
     <svg id="body" viewBox="0 0 400 372" role="img" aria-label="腹部の注射部位マップ（肋骨下縁から腸骨・恥骨の上まで。側腹部の皮膚を前方に開いた図）"></svg>
+    <div class="figname" id="figName"><b>—</b><span></span><span class="w"></span></div>
+    <button class="figbtn" id="figBtn">ここに注射した</button>
+    <div class="figsel" id="sel">
+      <button class="mini" id="selLump">しこり印</button><button class="mini" id="selClose">選択解除</button>
+    </div>
+    <div class="regsw" id="regSw">
+      <button class="on" data-r="abdomen">腹部</button>
+      <button class="soon" data-r="legs" title="準備中">下肢</button>
+      <button class="soon" data-r="arms" title="準備中">上肢</button>
+    </div>
+    </div>
+    <div class="hint" style="margin-top:6px" id="reason"></div>
+    <div class="hint warn" style="margin-top:4px;display:none" id="bkWarn"></div>
     <div class="legend">
       <span><i style="background:#0f9d6b"></i>次の提案</span>
       <span><i style="background:#2f6fdb"></i>前回</span>
       <span><i style="background:#f0b84a"></i>7日以内</span>
       <span><i style="background:#c9d1da"></i>未使用/7日超</span>
       <span><i style="background:#d6402f"></i>しこりあり</span>
-      <span><b></b>自宅向け部位（下腹部・側腹部）</span>
+      <span><b></b>側腹部（開いた皮膚）</span>
     </div>
     <div class="small" style="margin-top:6px" id="cap"></div>
     <svg id="axial" viewBox="0 0 400 124" style="margin-top:8px" role="img" aria-label="腹部の断面。前面と側腹部の位置関係"></svg>
-  </section>
-
-  <section class="card" id="sel">
-    <div class="name" id="selName"></div>
-    <div class="hint" id="selInfo"></div>
-    <div class="row"><button class="primary" id="selDone">ここに注射した</button></div>
-    <div class="row">
-      <button class="ghost" id="selLump">しこり印を付ける/外す</button>
-      <button class="ghost" id="selClose">閉じる</button>
-    </div>
   </section>
 
   <section class="card">
@@ -207,9 +218,10 @@ details summary{font-weight:700;cursor:pointer}
   ];
   var cfg = {sx:1, ind:11, sgn:-1};
   function applyCfg(){
-    var t = TYPES[(state.settings.bodyType||2)-1] || TYPES[1];
+    var t = TYPES[1];   // お腹のかたちは「ふつう」に固定
     cfg.sx = t.sx; cfg.ind = t.ind; cfg.sgn = state.settings.mirror ? -1 : 1;
   }
+  function setVB(e){ var h = 164*cfg.sx + 10; e.setAttribute('viewBox', (CX-h)+' 0 '+(2*h)+' 372'); }
   function X(x){ return CX + cfg.sgn*cfg.sx*(x-CX); }
   var SLOTS = [
     {id:'morning', label:'朝食前'}, {id:'noon', label:'昼食前'},
@@ -374,7 +386,7 @@ details summary{font-weight:700;cursor:pointer}
   }
   function drawBackground(svg, pfx){
     // 背景（変形しない）
-    svg.appendChild(el('rect',{x:0,y:0,width:400,height:372,fill:'var(--bg2)'}));
+    svg.appendChild(el('rect',{x:-200,y:0,width:800,height:372,fill:'var(--bg2)'}));
     // 図形は左右反転・横幅変更のグループにまとめる
     var root = el('g',{transform:'translate('+CX+' 0) scale('+(cfg.sgn*cfg.sx)+' 1) translate('+(-CX)+' 0)'});
     svg.appendChild(root);
@@ -418,11 +430,7 @@ details summary{font-weight:700;cursor:pointer}
     var gp = [[CX-140,372],[CX+140,372]];
     for(var d2=140; d2>=-140; d2-=10) gp.push([CX+d2, lowerY(CX+d2)]);
     tg.appendChild(poly(gp,{fill:'rgba(0,0,0,.08)',stroke:'none'}));
-    var low = [[CX-130,LOWER_START],[CX+130,LOWER_START]];
-    for(var d3=130; d3>=-130; d3-=10) low.push([CX+d3, lowerY(CX+d3)]);
-    tg.appendChild(poly(low,{fill:'var(--home)',stroke:'none'}));
     root.appendChild(tg);
-    root.appendChild(el('line',{x1:CX-FRONT_HALF+2,y1:LOWER_START,x2:CX+FRONT_HALF-2,y2:LOWER_START,stroke:'var(--skin-line)','stroke-dasharray':'4 4'}));
     [-1,1].forEach(function(s){
       root.appendChild(el('path',{d:'M'+(CX+s*(hw(277)-2))+' 277 Q'+(CX+s*50)+' 300 '+CX+' 324',fill:'none',stroke:'var(--skin-line)','stroke-width':2.2}));
     });
@@ -433,11 +441,11 @@ details summary{font-weight:700;cursor:pointer}
     svg.appendChild(txt(CX+lw,92,rightName,11)); svg.appendChild(txt(CX+lw,106,'（開いた皮膚）',9));
     svg.appendChild(txt(CX-lw,274,'真横付近まで',9));
     svg.appendChild(txt(CX+lw,274,'真横付近まで',9));
-    svg.appendChild(txt(CX,358,'腸骨・恥骨より上を使用',10));
-    svg.appendChild(txt(CX,28,'肋骨下縁より下を使用',10));
     // へそ
-    svg.appendChild(el('circle',{cx:CX,cy:NAVY,r:navelR(),fill:'none',stroke:'var(--skin-line)','stroke-dasharray':'3 3'}));
-    svg.appendChild(el('ellipse',{cx:CX,cy:NAVY,rx:3.5,ry:6,fill:'var(--skin-line)'}));
+    svg.appendChild(el('circle',{cx:CX,cy:NAVY,r:navelR(),fill:'rgba(150,80,50,.08)',stroke:'var(--navel)','stroke-width':1.6,'stroke-dasharray':'5 4'}));
+    svg.appendChild(el('ellipse',{cx:CX,cy:NAVY,rx:7.5,ry:11,fill:'rgba(120,60,40,.18)',stroke:'var(--navel)','stroke-width':2}));
+    svg.appendChild(el('ellipse',{cx:CX,cy:NAVY+1,rx:3.2,ry:6.5,fill:'var(--navel)'}));
+    svg.appendChild(el('path',{d:'M'+(CX-5)+' '+(NAVY-6)+' Q'+CX+' '+(NAVY-11)+' '+(CX+5)+' '+(NAVY-6),fill:'none',stroke:'var(--navel)','stroke-width':1.4,'stroke-linecap':'round'}));
   }
 
   function drawInset(){
@@ -513,7 +521,7 @@ details summary{font-weight:700;cursor:pointer}
     function head(t){ var h = document.createElement('div'); h.className='ah'; h.textContent=t; box.appendChild(h); }
 
     // ヒートマップ
-    var hs = document.getElementById('heat'); hs.innerHTML='';
+    var hs = document.getElementById('heat'); hs.innerHTML=''; setVB(hs);
     drawBackground(hs,'h');
     points.forEach(function(p){
       if(inNavel(p) || !zoneEnabled(p)) return;
@@ -617,6 +625,13 @@ details summary{font-weight:700;cursor:pointer}
     document.getElementById('csvText').value = buildCsv();
   }
 
+  function shortSub(p){
+    var adx = Math.abs(p.x-CX), cm = Math.round(adx*cfg.sx/PXCM), dy = Math.round((p.y-NAVY)/PXCM);
+    var v = dy===0 ? '' : (dy>0?'下':'上')+Math.abs(dy)+'cm';
+    if(adx<1) return 'へその真'+(dy>0?'下':'上')+' '+Math.abs(dy)+'cm';
+    return 'へそ→'+(p.x<CX?'右':'左')+cm+'cm'+(v?' '+v:'');
+  }
+  function shortName(p){ return pname(p).replace('（みぞおち下）',''); }
   function renderChips(){
     var c = document.getElementById('chips'); c.innerHTML = '';
     SLOTS.forEach(function(s){
@@ -628,22 +643,12 @@ details summary{font-weight:700;cursor:pointer}
     });
   }
 
-  function renderTypes(){
-    var c = document.getElementById('types'); c.innerHTML = '';
-    TYPES.forEach(function(t,i){
-      var b = document.createElement('button');
-      b.className = 'chip'+(state.settings.bodyType===i+1?' on':'');
-      b.innerHTML = '<small>'+(i+1)+'</small>'+t.name;
-      b.addEventListener('click', function(){ state.settings.bodyType = i+1; save(); render(); });
-      c.appendChild(b);
-    });
-  }
-
   function render(){
     var used = lastUsedMap(), last = lastPoint();
     applyCfg();
     var sg = suggest(slot), sug = sg.p;
     svg.innerHTML = '';
+    setVB(svg);
     drawBackground(svg,'m');
 
     points.forEach(function(p){
@@ -654,15 +659,12 @@ details summary{font-weight:700;cursor:pointer}
       if(used[p.id] && daysAgo(used[p.id]) <= RECENT_DAYS) color = '#f0b84a';
       if(last && last.id===p.id) color = '#2f6fdb';
       if(state.lumps[p.id]) color = '#d6402f';
-      if(sug && sug.id===p.id){
-        g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:8,fill:'none',stroke:'#0f9d6b','stroke-width':3,'class':'pulse'}));
-        color = '#0f9d6b';
-      }
-      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:(sug&&sug.id===p.id)?10:8,fill:color,
+      if(sug && sug.id===p.id) color = '#0f9d6b';
+      g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:5.2,fill:color,
         'fill-opacity': dim ? 0.4 : 1,
-        stroke: selectedId===p.id ? 'var(--fg)' : 'rgba(0,0,0,.25)', 'stroke-width': selectedId===p.id?3:1}));
+        stroke: selectedId===p.id ? 'var(--fg)' : 'rgba(0,0,0,.28)', 'stroke-width': selectedId===p.id?2.6:0.8}));
       if(state.lumps[p.id]){
-        var x = el('text',{x:X(p.x),y:p.y+4,'text-anchor':'middle','font-size':11,fill:'#fff','font-weight':700});
+        var x = el('text',{x:X(p.x),y:p.y+3.2,'text-anchor':'middle','font-size':9,fill:'#fff','font-weight':700});
         x.textContent='×'; g.appendChild(x);
       }
       g.appendChild(el('circle',{cx:X(p.x),cy:p.y,r:Math.min(14,STEP*cfg.sx/2),fill:'transparent'}));
@@ -670,12 +672,21 @@ details summary{font-weight:700;cursor:pointer}
       svg.appendChild(g);
     });
 
-    renderChips(); renderTypes(); drawInset(); renderAnalysis(); renderBackup();
+    if(sug){
+      var gx = X(sug.x), gs = el('g',{'pointer-events':'none'});
+      gs.appendChild(el('circle',{cx:gx,cy:sug.y,r:19,fill:'rgba(15,157,107,.22)'}));
+      gs.appendChild(el('circle',{cx:gx,cy:sug.y,r:10,fill:'none',stroke:'#0f9d6b','stroke-width':3.5,'class':'ring'}));
+      gs.appendChild(el('circle',{cx:gx,cy:sug.y,r:10,fill:'none',stroke:'#0f9d6b','stroke-width':3.5,'class':'ring r2'}));
+      gs.appendChild(el('circle',{cx:gx,cy:sug.y,r:11,fill:'#0f9d6b',stroke:'#fff','stroke-width':3,'class':'beat'}));
+      svg.appendChild(gs);
+    }
+    var fb = document.getElementById('figBtn');
+    fb.textContent = selectedId ? 'この点に注射した' : (sug ? '提案の点に注射した' : '提案なし');
+    fb.disabled = !(selectedId || sug);
+    renderChips(); drawInset(); renderAnalysis(); renderBackup();
     document.getElementById('cap').textContent = state.settings.mirror
       ? 'ご自身でお腹を見下ろした向きの図です（画面の左＝あなたの左）。左右の側腹部は、真横あたりまでを、皮膚をはがして前方（外側）へ開いたように描いています。'
       : '正面から見た図です（画面の左＝あなたの右）。左右の側腹部は、真横あたりまでを、皮膚をはがして前方（外側）へ開いたように描いています。';
-    document.getElementById('nextName').textContent = sug ? pname(sug) : '候補なし';
-    document.getElementById('nextSub').textContent = sug ? psub(sug) : '設定・しこり印・時間帯を確認してください';
     var r = '';
     if(sug){
       if(state.settings.mode==='off') r = '時間帯による部位の制限なし。';
@@ -687,20 +698,25 @@ details summary{font-weight:700;cursor:pointer}
     document.getElementById('reason').textContent = r;
 
     var sel = document.getElementById('sel');
+    var fn = document.getElementById('figName');
     if(selectedId){
       var p = byId[selectedId];
       sel.classList.add('on');
-      document.getElementById('selName').textContent = pname(p)+'　'+psub(p);
-      var info = used[p.id] ? '前回使用: '+fmt(used[p.id]) : '未使用';
-      if(state.lumps[p.id]) info += '　／　しこり印あり';
-      var si = document.getElementById('selInfo');
-      si.textContent = info;
+      fn.children[0].textContent = '選択：'+shortName(p);
+      fn.children[1].textContent = shortSub(p);
+      var st = (used[p.id] ? '前回 '+fmt(used[p.id]) : '未使用') + (state.lumps[p.id] ? '・しこり印あり' : '');
+      fn.children[2].className = '';
+      fn.children[2].textContent = st;
       if(state.settings.mode!=='off' && p.home && !isHome(slot)){
-        var w = document.createElement('div'); w.className='warn';
-        w.textContent = '※'+slotLabel(slot)+'は外出設定のため、この部位（'+p.zone+'）は非推奨です。';
-        si.appendChild(w);
+        fn.children[2].className = 'w';
+        fn.children[2].textContent = '※'+slotLabel(slot)+'は非推奨の部位';
       }
-    } else sel.classList.remove('on');
+    } else {
+      sel.classList.remove('on');
+      fn.children[0].textContent = sug ? '次：'+shortName(sug) : '候補なし';
+      fn.children[1].textContent = sug ? shortSub(sug) : '設定・時間帯を確認';
+      fn.children[2].className = ''; fn.children[2].textContent = '';
+    }
 
     var ul = document.getElementById('hist'); ul.innerHTML = '';
     var rec = state.history.slice(-8).reverse();
@@ -747,10 +763,17 @@ details summary{font-weight:700;cursor:pointer}
     });
   }
 
-  document.getElementById('doneBtn').addEventListener('click', function(){
+  Array.prototype.forEach.call(document.querySelectorAll('#regSw button'), function(b){
+    b.addEventListener('click', function(){
+      if(b.getAttribute('data-r')==='abdomen') return;
+      document.getElementById('reason').textContent = (b.getAttribute('data-r')==='legs' ? '両下肢' : '両上肢')+'は準備中です（今後追加予定）。';
+      setTimeout(render, 2600);
+    });
+  });
+  document.getElementById('figBtn').addEventListener('click', function(){
+    if(selectedId){ record(selectedId); return; }
     var s = suggest(slot).p; if(s) record(s.id);
   });
-  document.getElementById('selDone').addEventListener('click', function(){ if(selectedId) record(selectedId); });
   document.getElementById('selLump').addEventListener('click', function(){
     if(!selectedId) return;
     if(state.lumps[selectedId]) delete state.lumps[selectedId]; else state.lumps[selectedId] = Date.now();
