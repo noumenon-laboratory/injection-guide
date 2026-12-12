@@ -78,7 +78,7 @@ details summary{font-weight:700;cursor:pointer}
 .set .t{font-weight:600;margin-bottom:4px}
 .set label{display:flex;align-items:center;gap:8px;padding:4px 0}
 .set select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-.set input{width:18px;height:18px}
+.set input[type=checkbox],.set input[type=radio]{width:18px;height:18px}
 @keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(3.6);opacity:0}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
 .ring,.beat{transform-box:fill-box;transform-origin:center}
@@ -155,28 +155,6 @@ details summary{font-weight:700;cursor:pointer}
     </details>
   </section>
 
-  <section class="card" id="bk">
-    <div style="font-weight:700">バックアップと復元</div>
-    <div class="hint" style="margin:2px 0 8px">記録・しこり印・設定をまとめて保存します。機種変更や、ブラウザのデータ消去の前に使ってください。</div>
-    <div class="kv"><span>最後のバックアップ</span><b id="bkLast">なし</b></div>
-    <div class="row">
-      <button class="ghost" id="bkFile">ファイルに保存</button>
-      <button class="ghost" id="bkCopy">コピー</button>
-    </div>
-    <div class="small" id="bkMsg" style="margin-top:6px"></div>
-    <details style="margin-top:8px"><summary>保存される内容を表示</summary>
-      <textarea id="bkText" readonly rows="6" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
-    </details>
-    <div class="ah">復元する</div>
-    <input type="file" id="bkPick" accept=".json,application/json,text/plain" style="font-size:13px;max-width:100%">
-    <textarea id="bkIn" rows="3" placeholder="ここにバックアップの内容を貼り付けてもかまいません" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
-    <div class="set" style="margin-top:6px">
-      <label><input type="radio" name="bkmode" value="merge" checked> 今の記録に統合する（重複は除く）</label>
-      <label><input type="radio" name="bkmode" value="replace"> 今の内容をすべて置き換える</label>
-    </div>
-    <div class="row"><button class="primary" id="bkRestore" style="font-size:15px">取り込む</button></div>
-    <div class="small" id="bkMsg2" style="margin-top:6px"></div>
-  </section>
 
   <details class="card">
     <summary>設定</summary>
@@ -209,6 +187,38 @@ details summary{font-weight:700;cursor:pointer}
       <div id="homeSet"></div>
       <div class="small">チェックを入れた時間帯は、自宅にいる想定です。</div>
     </div>
+    <div class="set" id="bk">
+      <div class="t">バックアップ</div>
+      <div class="small" style="margin-bottom:4px">記録は件数の制限なく、この端末に残ります（自動では削除しません）。</div>
+      <label><input type="radio" name="bknotice" value="lump"> しこり印を変更したときだけ、バックアップをお知らせ（標準）</label>
+      <label><input type="radio" name="bknotice" value="both"> しこり印の変更時と、7日ごとにお知らせ</label>
+      <label><input type="radio" name="bknotice" value="off"> お知らせしない</label>
+      <details style="margin-top:10px"><summary>バックアップの保存・読み込み</summary>
+
+    <div class="hint" style="margin:2px 0 8px">記録・しこり印・設定をまとめて保存します。データはこの端末の中だけに保存され、外部には送られません。機種変更やアプリの入れ直しの前に使ってください。</div>
+    <div class="kv"><span>最後のバックアップ</span><b id="bkLast">なし</b></div>
+    <div class="row">
+      <button class="primary" id="bkShare" style="font-size:14px">共有して保存</button>
+      <button class="ghost" id="bkFile">ファイルに保存</button>
+      <button class="ghost" id="bkCopy">コピー</button>
+    </div>
+    <div class="small" id="bkMsg" style="margin-top:6px"></div>
+    <div class="small" id="bkPersist" style="margin-top:4px"></div>
+    <details style="margin-top:8px"><summary>保存される内容を表示</summary>
+      <textarea id="bkText" readonly rows="6" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
+    </details>
+    <div class="ah">復元する</div>
+    <input type="file" id="bkPick" accept=".json,application/json,text/plain" style="font-size:13px;max-width:100%">
+    <textarea id="bkIn" rows="3" placeholder="ここにバックアップの内容を貼り付けてもかまいません" style="width:100%;margin-top:8px;font-size:11px;font-family:ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px"></textarea>
+    <div class="set" style="margin-top:6px">
+      <label><input type="radio" name="bkmode" value="merge" checked> 今の記録に統合する（重複は除く）</label>
+      <label><input type="radio" name="bkmode" value="replace"> 今の内容をすべて置き換える</label>
+    </div>
+    <div class="row"><button class="primary" id="bkRestore" style="font-size:15px">取り込む</button></div>
+    <div class="small" id="bkMsg2" style="margin-top:6px"></div>
+
+      </details>
+    </div>
   </details>
 
   <p class="small">本ツールは注射部位の管理を補助するものです。部位・間隔・しこりの扱いは、必ず主治医・医療スタッフの指導と添付文書に従ってください。</p>
@@ -235,11 +245,11 @@ details summary{font-weight:700;cursor:pointer}
     {id:'morning', label:'朝食前'}, {id:'noon', label:'昼食前'},
     {id:'evening', label:'夕食前'}, {id:'bed', label:'眠前'}
   ];
-  var RECENT_DAYS = 7, KEY = 'insulinRotation.v2';
+  var RECENT_DAYS = 7, KEY = 'insulinRotation.v2', KEY_LUMP = 'insulinRotation.lumps.v1';
 
   // ---------- 保存 ----------
   var DEFAULTS = {navelCm:3, useLower:true, useFlank:true, mode:'prefer', bodyType:2, mirror:true,
-                  home:{morning:true, noon:false, evening:true, bed:true}};
+                  home:{morning:true, noon:false, evening:true, bed:true}, bkNotice:'lump'};
   var mem = {history:[], lumps:{}, settings:DEFAULTS};
   function load(){
     var o = null;
@@ -252,13 +262,28 @@ details summary{font-weight:700;cursor:pointer}
       mode: st.mode || DEFAULTS.mode,
       bodyType: st.bodyType || DEFAULTS.bodyType,
       mirror: st.mirror !== false,
-      home: Object.assign({}, DEFAULTS.home, st.home || {})
+      home: Object.assign({}, DEFAULTS.home, st.home || {}),
+      bkNotice: (st.bkNotice==='both'||st.bkNotice==='off') ? st.bkNotice : 'lump'
     };
     o.lumps = o.lumps || {};
+    // しこり印の控え（本体の保存が壊れた・空になった場合の救済）
+    try{
+      var c = localStorage.getItem(KEY_LUMP);
+      if(c){ var cl = JSON.parse(c); if(cl && typeof cl==='object'){
+        Object.keys(cl).forEach(function(k){ var v=cl[k]; if(!o.lumps[k] && (v===true || (typeof v==='number' && isFinite(v)))) o.lumps[k]=v; });
+      } }
+    }catch(e){}
     return o;
   }
   var state = load();
-  function save(){ mem = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  var lastLumpStr = JSON.stringify(state.lumps);
+  function save(){
+    mem = state;
+    var ls = JSON.stringify(state.lumps);
+    if(ls !== lastLumpStr){ lastLumpStr = ls; state.lumpsAt = Date.now(); }
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem(KEY_LUMP, ls); }catch(e){}
+  }
+  save();
 
   // ---------- 部位定義 ----------
   function zoneOf(x,y){
@@ -762,6 +787,10 @@ details summary{font-weight:700;cursor:pointer}
       r.checked = ((r.value==='self') === s.mirror);
       r.addEventListener('change', function(){ if(r.checked){ s.mirror = (r.value==='self'); save(); render(); } });
     });
+    Array.prototype.forEach.call(document.getElementsByName('bknotice'), function(r){
+      r.checked = (r.value===s.bkNotice);
+      r.addEventListener('change', function(){ if(r.checked){ s.bkNotice = r.value; save(); renderBackup(); } });
+    });
     var hs = document.getElementById('homeSet');
     SLOTS.forEach(function(sl){
       var lab = document.createElement('label');
@@ -806,7 +835,8 @@ details summary{font-weight:700;cursor:pointer}
     st = st || {};
     return {navelCm: st.navelCm||DEFAULTS.navelCm, useLower: st.useLower!==false, useFlank: st.useFlank!==false,
       mode: st.mode||DEFAULTS.mode, bodyType: st.bodyType||DEFAULTS.bodyType, mirror: st.mirror!==false,
-      home: Object.assign({}, DEFAULTS.home, st.home||{})};
+      home: Object.assign({}, DEFAULTS.home, st.home||{}),
+      bkNotice: (st.bkNotice==='both'||st.bkNotice==='off') ? st.bkNotice : 'lump'};
   }
   function backupObj(){
     return {app:'injection-site-guide', schema:1, exportedAt:Date.now(),
@@ -814,16 +844,54 @@ details summary{font-weight:700;cursor:pointer}
   }
   function backupText(){ return JSON.stringify(backupObj(), null, 1); }
   function markBackup(){ state.lastBackup = Date.now(); save(); renderBackup(); }
+  var persistState = null;
   function renderBackup(){
     document.getElementById('bkLast').textContent = state.lastBackup ? fmtFull(state.lastBackup) : 'なし';
     document.getElementById('bkText').value = backupText();
+    var pe = document.getElementById('bkPersist');
+    pe.textContent = persistState===true ? '保存領域の保護：有効（ブラウザが自動で消しにくい状態です）'
+                   : persistState===false ? '保存領域の保護：未確認（ブラウザの設定により、データが消える場合があります）' : '';
     var w = document.getElementById('bkWarn');
-    var old = !state.lastBackup || (Date.now()-state.lastBackup) > 14*86400000;
-    if(state.history.length>0 && old){
+    var lumpN = Object.keys(state.lumps).length;
+    var lumpDirty = lumpN>0 && (!state.lastBackup || (state.lumpsAt||0) > state.lastBackup);
+    var old = state.history.length>0 && (!state.lastBackup || (Date.now()-state.lastBackup) > 7*86400000);
+    var t = '', nt = state.settings.bkNotice;
+    if(nt==='off'){ lumpDirty = false; old = false; }
+    else if(nt!=='both') old = false;
+    if(lumpDirty) t = 'しこり印がまだバックアップされていません。';
+    else if(old) t = state.lastBackup ? 'バックアップが7日以上前です。' : '記録のバックアップがまだです。';
+    if(t){
       w.style.display='block';
-      w.textContent = state.lastBackup ? 'バックアップが14日以上前です（下の「バックアップと復元」）。' : '記録のバックアップがまだです（下の「バックアップと復元」）。';
+      w.innerHTML = '<span id="bkWarnTxt"></span> <button class="mini" id="bkWarnBtn" style="margin-left:4px">共有して保存</button>';
+      document.getElementById('bkWarnTxt').textContent = t;
     } else w.style.display='none';
   }
+  function bkNote(t){
+    document.getElementById('bkMsg').textContent = t;
+    var wt = document.getElementById('bkWarnTxt'); if(wt) wt.textContent = t;
+  }
+  function backupName(){
+    var d = new Date(), z = function(n){ return ('0'+n).slice(-2); };
+    return 'injection-guide-backup-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'.json';
+  }
+  function shareBackup(){
+    var name = backupName(), file = null;
+    try{ file = new File([backupText()], name, {type:'text/plain'}); }catch(e){}
+    if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'注射部位ガイドのバックアップ'}).then(function(){
+        markBackup(); bkNote('共有しました。保存先（Googleドライブ・メール等）でファイルが届いているか確認してください。');
+      }, function(err){
+        bkNote(err && err.name==='AbortError' ? '共有を中止しました。' : '共有できませんでした。「ファイルに保存」か「コピー」を使ってください。');
+      });
+    } else bkNote('この環境では共有を使えません。「ファイルに保存」か「コピー」を使ってください。');
+  }
+  document.getElementById('bkShare').addEventListener('click', shareBackup);
+  document.getElementById('bkWarn').addEventListener('click', function(ev){ if(ev.target && ev.target.id==='bkWarnBtn') shareBackup(); });
+  try{
+    if(navigator.storage && navigator.storage.persist){
+      navigator.storage.persist().then(function(g){ persistState = !!g; renderBackup(); }, function(){});
+    }
+  }catch(e){}
   function parseBackup(text){
     var o; try{ o = JSON.parse(text); }catch(e){ return {err:'内容を読み取れません。バックアップのファイル全体を指定してください。'}; }
     if(!o || o.app!=='injection-site-guide' || !Array.isArray(o.history)) return {err:'このアプリのバックアップではありません。'};
@@ -875,8 +943,7 @@ details summary{font-weight:700;cursor:pointer}
   document.getElementById('bkFile').addEventListener('click', function(){
     var msg = document.getElementById('bkMsg');
     try{
-      var d = new Date(), z = function(n){ return ('0'+n).slice(-2); };
-      var name = 'injection-guide-backup-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'.json';
+      var name = backupName();
       var blob = new Blob([backupText()], {type:'application/json'});
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
